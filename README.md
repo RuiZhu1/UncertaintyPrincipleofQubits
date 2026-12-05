@@ -56,8 +56,20 @@ form).
   minimum, worst near $70^\circ$), and missing references were added (Bosyk
   et al. 2011, Walters 2016, biased joint-measurability criteria,
   Korzekwa–Lostaglio 2016).
-  Not yet submitted. The target is submission
-  before the end of 2026, with Communications Physics as the target venue.
+  Not yet submitted. Previously submitted to *Communications Physics* (desk rejected Nov. 30, 2026)
+  and updated in December 2026 for *Journal of Physics A: Mathematical and Theoretical*.
+
+**Revision of December 2026** (*Journal of Physics A* preparation): `paper/main.tex`
+is reformatted to single-column A4 (`revtex4-2` `onecolumn,10pt,a4paper,notitlepage,tightenlines,showkeys`)
+with an optional `\ifjpaanon` double-anonymous toggle, adds keywords, Crossref-verified
+DOIs for all 77 published bibliography entries, fixes `Conlon2026` (`$\Delta t$` and `eprint`
+formatting), credits Rudnicki *et al.* (2014, Eq. (28)) alongside Baek *et al.* (2019, Cor. 1)
+for Eq. (18), aligns the Introduction's non-attainment scope with Theorem 5, proves
+analytically that $\alpha=2$ is the sharp upper cutoff for $H_\alpha(\sqrt c,1-\sqrt c)$
+as $c\to1^-$, clarifies the obtuse Bloch-angle shared-detector regime in Proposition 4(iii),
+adds the $\tfrac14$ factor and attainability condition to Proposition 5, moves Fig. 6(b)'s
+ideal-angle markers to a right-hand twin axis, fixes the `renyi(alpha=0)` float64 support-count
+bug and $\alpha\to1$ / $q\to1$ smoothing in `code/majorization.py`, and expands `code/verify_bounds.py`.
 
 **Revision of October 26** (branch `commphys-revision`): `paper/main.tex`
 (same structure and format) now credits Partovi for the non-attainment remark
@@ -129,7 +141,7 @@ the explicit ordered binary form, not the general flattened-vector construction.
 | Theorem 1 | $p\oplus q\prec\omega_\oplus=(1,\sqrt c,1-\sqrt c,0)$, and $\omega_\oplus$ is the lattice supremum. | The relation is the $d=2$ case of Rudnicki–Puchała–Życzkowski, PRA 89, 052115 (2014). Optimality and the saturating states: Li–Qiao, Ann. Phys. (Berlin) 531, 1900143 (2019), App. B.1. New here: only the derivation from the ellipse. |
 | Theorem 2 | $p\otimes q\prec\omega_\otimes=(w,1-w,0,0)$, $w=(1+\sqrt c)^2/4$, also the supremum. | The vector is $Q^{(1)}$ of Puchała–Rudnicki–Życzkowski, J. Phys. A 46, 272002 (2013), and the vector of Friedland–Gheorghiu–Gour, PRL 111, 230401 (2013), built from the maximal partial sums. New here: only the observation that it is ordered, hence the supremum. |
 | Proposition 1 | (i) No state attains $\omega_\oplus$ unless $[M,N]=0$. Eigenstates saturate $k=1,3$; bisector states saturate $k=2$. (ii) No state attains $\omega_\otimes$ unless $[M,N]=0$. | New as a proof. Li–Qiao, arXiv:1802.04933 (2018), already remarked informally that the partial sums of $\omega_\oplus$ are reached by different states; the tensor part was not found earlier. |
-| Corollaries 1–2 | Shannon $h(\sqrt c)$, Tsallis ($\gamma>0$) and Rényi ($\alpha\le1$) bounds from the direct sum; Rényi bounds for all $\alpha$ from the tensor product. The induced direct-sum Rényi bound is $[2/(1-\alpha)]\log_2[(\sum_k\omega_k^\alpha)/2]$ for $\alpha>1$, including biased POVMs. | RPZ 2014 (direct sum), PRZ/FGG 2013 (tensor), and Baek–Nha–Son (2019), Cor. 1 (induced direct-sum Rényi bound). |
+| Corollaries 1–2 | Shannon $h(\sqrt c)$, Tsallis ($\gamma>0$) and Rényi ($\alpha\le1$) bounds from the direct sum; Rényi bounds for all $\alpha$ from the tensor product. The induced direct-sum Rényi bound is $[2/(1-\alpha)]\log_2[(\sum_k\omega_k^\alpha)/2]$ for $\alpha>1$, including biased POVMs. | RPZ 2014 (direct sum and Eq. (28) induced $\alpha>1$ bound for projective measurements), PRZ/FGG 2013 (tensor), and Baek–Nha–Son (2019), Cor. 1 (general POVMs). |
 | Proposition 2 | For $\alpha\le1$ the direct sum beats the tensor product; the direct-sum form fails at $\alpha=\infty$. | (i) is RPZ 2014, App. B; (ii): failure for $\alpha>1$ stated without proof in RPZ 2014, Sec. III; the explicit counterexample is new |
 | **Theorem 3** | For $c<1$, every bound for a continuous strictly Schur-concave measure is strict. The tensor-product Rényi bounds are tight only at orders $0$ and $\infty$. | New in this generality. Shannon non-optimality of $H(\omega_\oplus)$ was shown numerically by Li–Qiao, arXiv:1802.04933. Numerical gap estimate: $h(\sqrt c)\ge0.782\times$ exact minimum over the sampled angles (worst near $70^\circ$), largest absolute gap $0.196$ bit near $74^\circ$. |
 | Sec. V C | Comparison across the Rényi family with MU and the exact optimum. The exact Shannon minimum is $2h((1+\sqrt c)/2)$ for $\theta\le\bar\theta$, where $\sqrt{\bar c}\,\mathrm{artanh}\sqrt{\bar c}=1$, i.e. $\bar\theta\approx67.07^\circ$. Beyond $\bar\theta$ the minimiser moves continuously to an eigenstate, reached at $90^\circ$. The bisector is optimal up to $43^\circ$ ($\alpha=3/4$) and $80^\circ$ ($\alpha=1.2$), at all angles iff $\alpha\ge\alpha^\dagger\approx1.43$, and at no angle for $\alpha\le1/2$. | Exact qubit minimum: Ghirardi et al., PLA 317, 32 (2003). Crossover with MU at $81.3^\circ$: already reported numerically by Baek et al. (2019). The artanh condition for $\bar c$: Bosyk et al., PRA 84, 056101 (2011). The closed-form Shannon bound $h((1+\sqrt{2c-1})/2)$ (Sánchez-Ruiz 1998; KTW 2014) is strictly stronger than $h(\sqrt c)$ at every noncommuting angle and at least as strong as MU. $\alpha$-dependence of the minimiser: Zozor–Bosyk–Portesi (2013). The direct-sum Rényi expression is analytically established at $\alpha=2$ and otherwise reported as a numerical observation through $\alpha\le2$. Mixed orders via conditional majorization: Xiao–Fang–Gour, arXiv:1908.07694 (2019). |
@@ -155,7 +167,7 @@ the explicit ordered binary form, not the general flattened-vector construction.
 │   ├── requirements.txt
 │   └── LICENSE             MIT license for the code
 └── paper/
-    ├── main.tex            manuscript (revtex4-2, Phys. Rev. A style)
+    ├── main.tex            manuscript (revtex4-2, single-column A4 for Journal of Physics A)
     ├── references.bib
     ├── revision_notes.md   revision history
     ├── quantum_optics_future.md  material reserved for future work
@@ -220,7 +232,7 @@ referee revision (48 checks in all).
 [PASS] Thm 5, degenerate case: common eigenvector => c = 1 and both optimal vectors are attained, including a noncommuting rank-two pair  (max deviation 2.7e-15, noncommuting example ||[P,Q]|| = 0.707)
 [PASS] Thm 5 remark: c = 1/2 + ||{A, B}||/4 with A = 2P - 1, B = 2Q - 1 (d = 2..8, all ranks)  (max deviation 1.3e-15)
 [PASS] Thm 5, tensor product: S_1 = w is attained at a top eigenvector of P_i + Q_j (d = 4, 6) and never exceeded by random states  (max deviation 2.4e-15, largest p_i q_j - w over random states -2.0e-02)
-[PASS] Cor. 4 and Prop. 6: binary POVMs in d = 2..6: ordered direct-sum vector; top-eigenspace intersection criterion tested for trivial and MUB POVMs  (max deviation 1.6e-15)
+[PASS] Cor. 4 and Prop. 6: binary POVMs in d = 2..6: ordered direct-sum vector; top-eigenspace intersection criterion verified across random and degenerate rank-2 pairs  (max deviation 1.6e-15)
 [PASS] Prop 1(i): no state attains omega_plus for non-commuting M, N  (min sup-distance 0.016)
 [PASS] Prop 1(ii): no state attains omega_times for non-commuting M, N  (min sup-distance 0.021)
 [PASS] Cor. 1-2: Shannon bounds are valid; H_inf bound -2 log2((1+sqrt c)/2) is tight
@@ -240,14 +252,28 @@ referee revision (48 checks in all).
 [PASS] Prop 3(ii): same-endpoint criterion is necessary and sufficient for all commuting POVMs  (2000 random pairs: 1585 attained, 415 not attained, 0 mismatches)
 [PASS] Fig. 5(b): with the bias of M the gap grows at 45 deg and is constant at 90 deg, 1 - h((1 + (sqrt 2 - 1)/2)/2)  (45 deg: 0.0027 -> 0.0359; 90 deg: 0.0312)
 [PASS] Sec. VI: efficiencies (eta_H, eta_V) give mu = (eta_H - eta_V)/2, eta = (eta_H + eta_V)/2; a single detector gives |mu| + eta = 1
-[PASS] Sec. III: (x, y) in E_theta iff the covariance matrix is PSD; Sec. VIII: the Robertson bound vanishes in the plane of the axes, and every pure qubit state saturates the Robertson-Schroedinger relation for these Pauli observables  (max |<[A, B]>| over in-plane states 0.0e+00, Robertson-Schroedinger gap of pure qubit states 4.4e-16)
-[PASS] Sec. VIII (v): squeezed vacua approach joint eigenstates only for displacement along the anti-squeezed quadrature; the squeezed-direction expectation tends to zero  (<D Pi D^+> = 0.135, 0.763, 0.964 for r = 0, 1, 2)
-[PASS] Sec. VIII (v): pi[Q(a) + Q(-a)] <= 1 + exp(-2|a|^2), with equality for the even cat state
-[PASS] Sec. VIII (v): pseudospin operators obey the Pauli algebra; the squeezed vacuum is an s_z eigenstate
+[PASS] Future optics note: (x, y) in E_theta iff the covariance matrix is PSD; the Robertson bound vanishes in the plane of the axes, and every pure qubit state saturates the Robertson-Schroedinger relation for these Pauli observables  (max |<[A, B]>| over in-plane states 0.0e+00, Robertson-Schroedinger gap of pure qubit states 4.4e-16)
+[PASS] Future optics note: squeezed vacua approach joint eigenstates only for displacement along the anti-squeezed quadrature; the squeezed-direction expectation tends to zero  (<D Pi D^+> = 0.135, 0.763, 0.964 for r = 0, 1, 2)
+[PASS] Future optics note: pi[Q(a) + Q(-a)] <= 1 + exp(-2|a|^2), with equality for the even cat state
+[PASS] Future optics note: pseudospin operators obey the Pauli algebra; the squeezed vacuum is an s_z eigenstate
 [PASS] Sec. VIII (iii): three qubit bases: S_k = k/2 + max|sum n_j|/2, sigma_x,y,z give the Li-Qiao vector, and the increments are ordered for 300 random triples
 [PASS] Prop. 5 and Sec. VIII (i): closed-form equal-sharpness tensor vector matches the numerical supremum; S_3 = 0.955 at 90 deg, eta = 0.8 and exceeds the eigenstate/bisector values  (S_3 = 0.9550, eigenstate 0.9500, bisector 0.9528; 70 grid/random cases, max deviation 5.5e-08, max adjacent rise 0.0e+00)
+[PASS] Prop 4(i): unbiased noise only adds uncertainty: p + q of (M, N) is majorized by that of the sharp measurements, state by state
+[PASS] Prop 4(ii): p + q < (1, sqrt c, 1 - sqrt c, 0) for all states iff Lambda <= 2 sqrt c; otherwise the Landau-Pollak sum p_i + q_j exceeds 1 + sqrt c  (400 random POVM pairs, grid L2 below the exact S_2 by at most 1.2e-04)
+[PASS] Prop 4(iii): Lambda = 2|mu| + 2 eta sqrt c for a shared detector pair (a.b >= 0); click/no-click detectors violate for eta_d < 1 when a.b >= 0, and survive above (1-sqrt c)/(1-sqrt(1-c)) when a.b < 0
+[PASS] Fig. 6(b): click/no-click detectors lower min H(M)+H(N) below the ideal minimum at 30, 60, 90 deg for every eta_d < 1, and H(omega_plus(M, N)) remains a valid bound  (largest (true - ideal) -8.3e-05)
 [PASS] Cor. 3 (steering): exact/majorization thresholds and calibrated linear benchmark  (eta_S = 0.680568419, eta_maj = 0.773459080; linear Werner expression = 2w for every tested efficiency)
 [PASS] Fig. 6(a): low-eta_V thresholds, full-square checks and high-eta_V counterexample  (low thresholds 0.578, 0.211; H(0.9,1) = 0.998195879; high branch starts at 0.999671; full grid 81 x 81)
+[PASS] Sec. on Renyi family: H_alpha(sqrt c, 1 - sqrt c) is a valid bound for every alpha <= 2 at all angles and fails above an angle-dependent order (approaching 2 as theta -> 0)  (failure orders at 5..89.9 deg: 2.001, 2.004, 2.021, 2.063, 2.144, 2.294, 2.460, 2.575)
+[PASS] Sec. on Renyi family: eigenstates stop minimizing immediately above alpha=1/2; small-rotation regression is resolved with stable probabilities
+[PASS] Review: h(w) >= 0.761 x exact minimum (worst near 70.7 deg); fixed spectrum |r| = r gives (1+r, 1-r+2r sqrt c, 1+r-2r sqrt c, 1-r)/2  (min ratio 0.7612 at 70.7 deg; fixed-spectrum deviation 7.5e-06)
+[PASS] Sec. V C, Eq. (SR): h((1+sqrt(2c-1))/2) lies between max{h(sqrt c), MU} and the exact minimum at every angle, equals MU at 90 deg, and gives 0.601 vs 0.568 at 60 deg
+[PASS] Sec. V C: h(sqrt c) >= 0.782 x exact minimum (worst near 70 deg); largest gaps 0.196 bit (direct sum, near 74 deg) and 0.217 bit (tensor); 0.128 bit at 90 deg  (ratio 0.7822 at 70.08 deg, gaps 0.1963 at 74.28 deg, 0.2174 at 75.20 deg, 0.1276 at 90 deg)
+[PASS] Sec. V C: eigenstate value h(c) over the exact minimum is 1.67 and 1.82 at theta = 0.1, 0.003 rad  (1.6679, 1.8199)
+[PASS] Theorem 5 proof: c = max ||P_i Q_j||^2 >= 1/2 for 300 random projector pairs, d <= 8
+
+Crossover with Maassen-Uffink: sqrt(c) = 0.7585 (direct sum), 0.7700 (tensor)
+   i.e. Bloch angle theta = 81.33 deg, 79.30 deg
 ```
 
 The grid-based deviations (about $10^{-5}$) come from discretizing the state
@@ -312,26 +338,17 @@ measurements.
 - [ ] Binary POVMs in dimension $d$: simpler closed form for $\lambda_{\max}(E_i+F_j)$ and tensor product
 - [ ] More than two measurements (qubit bases: $S_k$ explicit; ordering of the increments unproven)
 - [ ] Quantum-optics extensions (reserved in `paper/quantum_optics_future.md` for a future article)
-- [ ] Thesis write-up; preprint (arXiv), targeting Communications Physics
+- [ ] Thesis write-up; preprint (arXiv), targeting *Journal of Physics A: Mathematical and Theoretical*
 
 ## Open items before submission
 
-- Get Gilad's funding acknowledgement; a TODO remains in `paper/main.tex`.
-  His Technion and GTIIT affiliations and e-mail address are now included.
-- Decide with the supervisors whether the theorem/proof presentation should be
-  restructured for Communications Physics.
-- Proofread the bibliography formatting. The entries were checked against the
-  original sources or their publishers' pages.
+- Get Gilad's funding acknowledgement if applicable (comment note remains in `paper/main.tex`).
+- Review the *Journal of Physics A* double-anonymous option (`\jpaanontrue` vs `\jpaanonfalse` in `paper/main.tex`) with co-authors before uploading to ScholarOne.
 - Xiao, Fang & Gour, arXiv:1908.07694, was checked: the arXiv record currently
   lists no formal publication. Confirm with Gilad before submission in case a
   version is forthcoming.
-- Marcelo to approve the revised abstract (it replaces his version; see the
-  commit "Manuscript: address the abstract and appendix review").
-- Mark the corresponding author: both Rui and Marcelo give e-mail addresses,
-  and the data statement refers to "the corresponding author".
-- Data availability: the manuscript retains the original statement that the data
-  are available from the corresponding author upon reasonable request. No
-  repository link is included in the manuscript.
+- Data availability: the manuscript states that the data are available from the
+  authors upon reasonable request. No repository link is included in the manuscript.
 
 ## License
 

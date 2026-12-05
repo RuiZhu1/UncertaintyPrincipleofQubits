@@ -210,6 +210,36 @@ def top_spaces_intersect(a: np.ndarray, b: np.ndarray) -> bool:
     return np.linalg.svd(a.conj().T @ b, compute_uv=False)[0] > 1 - 1e-10
 
 
+def intersection_vector(a: np.ndarray, b: np.ndarray) -> np.ndarray | None:
+    """Return a unit vector in col(a) cap col(b), or None if trivial."""
+    u, s, _ = np.linalg.svd(a.conj().T @ b, full_matrices=False)
+    if s[0] <= 1 - 1e-10:
+        return None
+    v = a @ u[:, 0]
+    return v / np.linalg.norm(v)
+
+
+def prop6_criterion(E: np.ndarray, F: np.ndarray) -> tuple[bool, np.ndarray | None]:
+    """Check Prop. 6 intersection criterion for binary POVMs {E, I-E}, {F, I-F}."""
+    I = np.eye(E.shape[0])
+    es = (E, I - E)
+    fs = (F, I - F)
+    all_eff = es + fs
+    s1 = max(lam_max(K) for K in all_eff)
+    max_effs = [K for K in all_eff if abs(lam_max(K) - s1) < 1e-10]
+    sums = [Ei + Fj for Ei in es for Fj in fs]
+    s2 = max(lam_max(S) for S in sums)
+    max_sums = [S for S in sums if abs(lam_max(S) - s2) < 1e-10]
+    for K in max_effs:
+        tk = top_eigenspace(K)
+        for S in max_sums:
+            ts = top_eigenspace(S)
+            v = intersection_vector(tk, ts)
+            if v is not None:
+                return True, v
+    return False, None
+
+
 trivial = [0.6 * np.eye(2), 0.4 * np.eye(2)]
 trivial_n = [0.2 * np.eye(2), 0.8 * np.eye(2)]
 trivial_intersection = top_spaces_intersect(top_eigenspace(trivial_n[1]),
@@ -224,8 +254,54 @@ q_trivial = np.array([np.vdot(r, k @ r).real for k in trivial_n])
 spectral_ok = (trivial_intersection and not mub_intersection
                and np.allclose(mj.sort_desc(mj.direct_sum(p_trivial, q_trivial)),
                                mj.omega_direct_sum_operators(trivial, trivial_n)))
+
+# Random binary POVMs in d = 2..6 and constructed rank-2 intersecting / non-intersecting pairs
+for _ in range(60):
+    dim = int(rng_b.integers(2, 7))
+    E, F = random_effect(dim, rng_b), random_effect(dim, rng_b)
+    attained, wit = prop6_criterion(E, F)
+    spectral_ok &= not attained
+    I = np.eye(dim)
+    om = mj.omega_direct_sum_operators([E, I - E], [F, I - F])
+    psi = rng_b.normal(size=(400, dim)) + 1j * rng_b.normal(size=(400, dim))
+    psi /= np.linalg.norm(psi, axis=1, keepdims=True)
+    p_s = np.einsum("ni,ij,nj->n", psi.conj(), E, psi).real
+    q_s = np.einsum("ni,ij,nj->n", psi.conj(), F, psi).real
+    vecs = mj.sort_desc(np.stack([p_s, 1 - p_s, q_s, 1 - q_s], axis=-1))
+    spectral_ok &= np.min(np.max(np.abs(vecs - om), axis=1)) > 1e-4
+
+s_rot = np.sqrt(9.0 / 37.0)
+c_rot = np.sqrt(1.0 - s_rot**2)
+R2 = np.array([[c_rot, -s_rot], [s_rot, c_rot]])
+B_block = R2 @ np.diag([0.45, 0.82]) @ R2.T
+for _ in range(30):
+    dim = int(rng_b.integers(3, 7))
+    U, _ = np.linalg.qr(rng_b.normal(size=(dim, dim)) + 1j * rng_b.normal(size=(dim, dim)))
+    I = np.eye(dim)
+    E_diag = np.array([0.85, 0.85, 0.75] + [0.40] * (dim - 3))
+    F_block = np.eye(dim, dtype=complex) * 0.40
+    F_block[0, 0] = 0.75
+    F_block[1:3, 1:3] = B_block
+    E_int = U @ np.diag(E_diag) @ U.conj().T
+    F_int = U @ F_block @ U.conj().T
+    attained, wit = prop6_criterion(E_int, F_int)
+    spectral_ok &= attained and wit is not None
+    if wit is not None:
+        p_w = np.array([np.vdot(wit, E_int @ wit).real, np.vdot(wit, (I - E_int) @ wit).real])
+        q_w = np.array([np.vdot(wit, F_int @ wit).real, np.vdot(wit, (I - F_int) @ wit).real])
+        om = mj.omega_direct_sum_operators([E_int, I - E_int], [F_int, I - F_int])
+        spectral_ok &= np.allclose(mj.sort_desc(mj.direct_sum(p_w, q_w)), om, atol=1e-11)
+
+    E_non = U @ np.diag([0.85, 0.78, 0.78] + [0.40] * (dim - 3)) @ U.conj().T
+    F_non_blk = np.eye(dim, dtype=complex) * 0.40
+    F_non_blk[0, 0] = 0.50
+    F_non_blk[1:3, 1:3] = B_block
+    F_non = U @ F_non_blk @ U.conj().T
+    attained_n, _ = prop6_criterion(E_non, F_non)
+    spectral_ok &= not attained_n
+
 check("Cor. 4 and Prop. 6: binary POVMs in d = 2..6: ordered direct-sum vector; "
-      "top-eigenspace intersection criterion tested for trivial and MUB POVMs",
+      "top-eigenspace intersection criterion verified across random and degenerate rank-2 pairs",
       worst < 1e-10 and spectral_ok, f"max deviation {worst:.1e}")
 
 # --- 4. Non-attainability (Proposition 1) -----------------------------------
@@ -456,6 +532,17 @@ for deg in (30, 60, 85):
     for a in (0.0, np.inf):
         tight = max(tight, abs(mj.min_entropy_sum(M, N, alpha=a, num=2001)[0]
                                - mj.renyi_tensor_bound(c, a)))
+rng_h0 = np.random.default_rng(314)
+for _ in range(30):
+    u = mj.unit(rng_h0.normal(size=3))
+    v = mj.unit(np.cross(u, rng_h0.normal(size=3)))
+    th_h0 = float(rng_h0.uniform(0.1, np.pi / 2))
+    M_h0 = mj.projective(u)
+    N_h0 = mj.projective(np.cos(th_h0) * u + np.sin(th_h0) * v)
+    tight = max(tight,
+                float(mj.renyi(M_h0.probs(M_h0.axis), 0.0)),
+                float(mj.renyi(M_h0.probs(-M_h0.axis), 0.0)),
+                abs(mj.min_entropy_sum(M_h0, N_h0, alpha=0.0, num=2001)[0] - 1.0))
 check("Thm 3: all bounds strict for 0 < alpha < inf and gamma > 0; tight at alpha = 0 and inf",
       min(gaps) > 1e-4 and tight < 1e-9, f"smallest gap {min(gaps):.1e}, "
       f"largest deviation at alpha in {{0, inf}}: {tight:.1e}")
@@ -601,8 +688,8 @@ pure = mj.fibonacci_sphere(2000)
 xp, yp = pure @ M.axis, pure @ N.axis
 rs_gap = np.abs((1 - xp**2) * (1 - yp**2) - (np.cos(theta) - xp * yp) ** 2
                 - (pure @ np.cross(M.axis, N.axis)) ** 2).max()
-check("Sec. III: (x, y) in E_theta iff the covariance matrix is PSD; "
-      "Sec. VIII: the Robertson bound vanishes in the plane of the axes, and every pure qubit state "
+check("Future optics note: (x, y) in E_theta iff the covariance matrix is PSD; "
+      "the Robertson bound vanishes in the plane of the axes, and every pure qubit state "
       "saturates the Robertson-Schroedinger relation for these Pauli observables",
       bool(np.array_equal(inside, psd)) and robertson < 1e-12 and rs_gap < 1e-12,
       f"max |<[A, B]>| over in-plane states {robertson:.1e}, "
@@ -635,7 +722,7 @@ for r in (0.0, 1.0, 2.0):
            and abs(dpar - np.exp(-2 * np.exp(-2 * r))) < 1e-8
            and abs(dpar_x - np.exp(-2 * np.exp(2 * r))) < 1e-8)
     vals.append(dpar)
-check("Sec. VIII (v): squeezed vacua approach joint eigenstates only for displacement along the "
+check("Future optics note: squeezed vacua approach joint eigenstates only for displacement along the "
       "anti-squeezed quadrature; the squeezed-direction expectation tends to zero",
       ok, "<D Pi D^+> = " + ", ".join(f"{v:.3f}" for v in vals) + " for r = 0, 1, 2")
 
@@ -646,7 +733,7 @@ for al in (0.5, 1.0, 2.0):
     cat = (k1 + k2) / np.linalg.norm(k1 + k2)
     ok &= (abs(lam[-1] - (1 + np.exp(-2 * al**2))) < 1e-10
            and abs(abs(np.vdot(cat, vec[:, -1])) - 1) < 1e-10)
-check("Sec. VIII (v): pi[Q(a) + Q(-a)] <= 1 + exp(-2|a|^2), with equality for the even cat state", ok)
+check("Future optics note: pi[Q(a) + Q(-a)] <= 1 + exp(-2|a|^2), with equality for the even cat state", ok)
 
 s_z = -parity  # +1 on odd, -1 on even photon numbers
 s_m = np.zeros((NF, NF))
@@ -656,7 +743,7 @@ psi = squeezed_vacuum(0.8)
 ok = (np.allclose(s_x @ s_x, np.eye(NF)) and np.allclose(s_x @ s_z + s_z @ s_x, 0)
       and np.allclose(s_x @ s_y - s_y @ s_x, 2j * s_z)
       and abs(np.vdot(psi, s_z @ psi).real + 1) < 1e-8)
-check("Sec. VIII (v): pseudospin operators obey the Pauli algebra; the squeezed vacuum is an "
+check("Future optics note: pseudospin operators obey the Pauli algebra; the squeezed vacuum is an "
       "s_z eigenstate", ok)
 
 
@@ -718,6 +805,18 @@ for eta in (0.1, 0.5, 0.8, 1.0):  # branch boundary eta = s
                       mj.omega_tensor_unbiased_equal(c, np.nextafter(eta, 2)))
     ok &= np.allclose(mj.omega_tensor_unbiased_equal(c, eta),
                       mj.omega_tensor_unbiased_equal(c, np.nextafter(eta, 0)))
+# Attainability remark for Prop. 5: for c < 1, attained iff eta = 0
+for th in np.radians([15, 45, 75, 90]):
+    s_th = np.cos(th / 2)
+    for eta in (0.2, 0.6, 0.9):
+        M_p5, N_p5 = pair(th, eta)
+        om_p5 = mj.omega_tensor_unbiased_equal(s_th**2, eta)
+        v_eig = mj.sort_desc(mj.tensor(M_p5.probs(M_p5.axis), N_p5.probs(M_p5.axis)))
+        expected_gap = 0.25 * eta * (1 - s_th) * (2 * s_th + eta * (1 + s_th))
+        ok &= abs((om_p5[0] - v_eig[0]) - expected_gap) < 1e-12
+    M_z, N_z = pair(th, 0.0)
+    ok &= np.allclose(mj.tensor(M_z.probs(M_z.axis), N_z.probs(M_z.axis)),
+                      mj.omega_tensor_unbiased_equal(s_th**2, 0.0))
 check("Prop. 5 and Sec. VIII (i): closed-form equal-sharpness tensor vector matches the numerical "
       "supremum; S_3 = 0.955 at 90 deg, eta = 0.8 and exceeds the eigenstate/bisector values",
       bool(ok) and worst < 3e-4 and max_rise <= 1e-12,
@@ -747,26 +846,28 @@ check("Prop 4(i): unbiased noise only adds uncertainty: p + q of (M, N) is major
       "the sharp measurements, state by state", bool(ok))
 
 # (ii) biased: ideal relation holds for all states iff Lambda <= 2 sqrt c
+pts_dense = np.vstack([mj.random_ball(4000, rng_d), mj.fibonacci_sphere(16000)])
 agree, tested, margin = 0, 0, []
-for _ in range(400):
+while tested < 400:
     M, N = random_povm(rng_d), random_povm(rng_d)
     c = mj.overlap_cmax(sharp_of(M), sharp_of(N))
     lam = mj.big_lambda(M, N)
-    if abs(lam - 2 * np.sqrt(c)) < 2e-3:
+    if abs(lam - 2 * np.sqrt(c)) < 3e-3:
         continue
     tested += 1
-    # largest p_i + q_j over states: Cauchy-Schwarz maximiser from Theorem 4 (exact) and grid
-    vecs = mj.direct_sum(M.probs(pts), N.probs(pts))
+    # largest p_i + q_j over states: Cauchy-Schwarz maximiser from Theorem 4 (exact) and 2e4-state sample
+    vecs = mj.direct_sum(M.probs(pts_dense), N.probs(pts_dense))
     l2_grid = mj.lorenz(vecs)[:, 1].max() if vecs.ndim == 2 else mj.lorenz(vecs)[1]
     l2_exact = 1 + lam / 2
-    violates = l2_exact > 1 + np.sqrt(c) + 1e-12
+    violates = l2_grid > 1 + np.sqrt(c)
     agree += (violates == (not mj.ideal_relation_holds(M, N))) and l2_grid <= l2_exact + 1e-9
     margin.append(l2_exact - l2_grid)
 check("Prop 4(ii): p + q < (1, sqrt c, 1 - sqrt c, 0) for all states iff Lambda <= 2 sqrt c; "
       "otherwise the Landau-Pollak sum p_i + q_j exceeds 1 + sqrt c", agree == tested,
       f"{tested} random POVM pairs, grid L2 below the exact S_2 by at most {max(margin):.1e}")
 
-# (iii) common detectors for both settings: Lambda = 2|mu| + 2 eta sqrt c; click detectors violate
+# (iii) common detectors for both settings: Lambda = 2|mu| + 2 eta sqrt c (for a.b >= 0);
+# click detectors violate for all eta_d < 1 when a.b >= 0, but can survive when a.b < 0
 ok = True
 for _ in range(200):
     eta = rng_d.random()
@@ -779,8 +880,13 @@ for th in np.radians([10, 30, 60, 90]):
     a, b = mj.axis_in_xz_plane(0), mj.axis_in_xz_plane(th)
     for e in (0.3, 0.5, 0.8, 0.95, 0.999):
         ok &= not mj.ideal_relation_holds(mj.click_detector(a, e), mj.click_detector(b, e))
-check("Prop 4(iii): Lambda = 2|mu| + 2 eta sqrt c for a shared detector pair; click/no-click "
-      "detectors violate the ideal relation for every eta_d < 1", bool(ok))
+a120, b120 = mj.axis_in_xz_plane(0), mj.axis_in_xz_plane(np.radians(120))
+ok &= not mj.ideal_relation_holds(mj.click_detector(a120, 0.2), mj.click_detector(b120, 0.2))
+for e in (0.27, 0.5, 0.8, 0.95):  # 2 - sqrt(3) ~ 0.268 at Bloch angle 120 deg
+    ok &= mj.ideal_relation_holds(mj.click_detector(a120, e), mj.click_detector(b120, e))
+check("Prop 4(iii): Lambda = 2|mu| + 2 eta sqrt c for a shared detector pair (a.b >= 0); click/no-click "
+      "detectors violate for eta_d < 1 when a.b >= 0, and survive above (1-sqrt c)/(1-sqrt(1-c)) when a.b < 0",
+      bool(ok))
 
 # Shannon: click/no-click detectors fall below the ideal-detector minimum (Fig. 6b)
 ok, worst = True, -1.0
@@ -867,7 +973,7 @@ for eh in (0.99, 0.95):
     evs = np.linspace(0, eh, 4001)
     bad = [ev for ev in evs if pbs_shannon_min(eh, ev) < 1 - 1e-9]
     sh_thr[eh] = max(bad)
-ok = (abs(thr(0.99) - 0.942) < 1e-3 and abs(thr(0.95) - 0.708) < 1e-3
+ok = (abs(thr(0.99) - 0.942) < 1e-3 and abs(thr(0.95) - 0.709) < 1e-3
       and abs(sh_thr[0.99] - 0.578) < 2e-3 and abs(sh_thr[0.95] - 0.211) < 2e-3)
 ok &= all(pbs_shannon_min(0.9, ev) >= 1 - 1e-9 for ev in np.linspace(0, 0.9, 181))
 
@@ -914,8 +1020,17 @@ for deg in (5, 15, 30, 45, 60, 75, 85, 89.9):
     a_fail = brentq(lambda a: renyi_circle_min(th, a)[0] - mj.renyi_direct_sum_bound(c, a), 2.0001, 3.0)
     fails.append(a_fail)
 ok &= 2.0 < min(fails) and max(fails) < 2.6
+# Analytical small-angle expansion: for every alpha > 2, bisector drops below H_alpha(sqrt c, 1 - sqrt c)
+th_small = 1e-2
+eps_small = 2 * np.sin(th_small / 4) ** 2  # 1 - cos(theta/2) without cancellation
+p_bis = np.array([1 - eps_small / 2, eps_small / 2])
+p_bnd = np.array([1 - eps_small, eps_small])
+for a in (2.01, 2.05, 2.2, 2.5):
+    diff_num = 2 * float(mj.renyi(p_bis, a)) - float(mj.renyi(p_bnd, a))
+    diff_asym = ((1 - 2 ** (1 - a)) * eps_small**a - 0.25 * a * eps_small**2) / ((a - 1) * np.log(2))
+    ok &= diff_num < 0 and abs(diff_num - diff_asym) < 1e-3 * abs(diff_num)
 check("Sec. on Renyi family: H_alpha(sqrt c, 1 - sqrt c) is a valid bound for every alpha <= 2 at all "
-      "angles and fails above an angle-dependent order between 2 and 2.6", bool(ok),
+      "angles and fails above an angle-dependent order (approaching 2 as theta -> 0)", bool(ok),
       "failure orders at 5..89.9 deg: " + ", ".join(f"{f:.3f}" for f in fails))
 
 
@@ -946,7 +1061,7 @@ check("Sec. on Renyi family: eigenstates stop minimizing immediately above alpha
 best = min((float(mj.shannon(mj.omega_tensor_projective(np.cos(np.radians(d) / 2) ** 2)))
             / mj.shannon_min_in_plane(np.radians(d), 0.0, 1.0, num=40001), d)
            for d in np.arange(40, 90.01, 0.1))
-ok = abs(best[0] - 0.761) < 1e-3 and abs(best[1] - 70.6) < 0.3
+ok = abs(best[0] - 0.761) < 1e-3 and abs(best[1] - 70.7) < 0.2
 th, rr = np.radians(60), 0.6
 a_, b_ = mj.axis_in_xz_plane(0), mj.axis_in_xz_plane(th)
 pts_r = mj.fibonacci_sphere(40000) * rr
@@ -954,7 +1069,7 @@ num_r = mj.lattice_supremum(mj.direct_sum(mj.projective(a_).probs(pts_r), mj.pro
 sc_r = np.cos(th / 2)
 an_r = 0.5 * np.array([1 + rr, 1 - rr + 2 * rr * sc_r, 1 + rr - 2 * rr * sc_r, 1 - rr])
 ok &= np.abs(num_r - an_r).max() < 1e-4
-check("Review: h(w) >= 0.761 x exact minimum (worst near 70.6 deg); fixed spectrum |r| = r gives "
+check("Review: h(w) >= 0.761 x exact minimum (worst near 70.7 deg); fixed spectrum |r| = r gives "
       "(1+r, 1-r+2r sqrt c, 1+r-2r sqrt c, 1-r)/2", bool(ok),
       f"min ratio {best[0]:.4f} at {best[1]:.1f} deg; fixed-spectrum deviation {np.abs(num_r - an_r).max():.1e}")
 

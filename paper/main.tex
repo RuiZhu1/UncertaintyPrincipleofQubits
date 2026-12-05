@@ -1,4 +1,10 @@
-\documentclass[aps,pra,twocolumn,superscriptaddress,nofootinbib,floatfix]{revtex4-2}
+\documentclass[aps,pra,onecolumn,10pt,a4paper,notitlepage,tightenlines,superscriptaddress,nofootinbib,showkeys,floatfix]{revtex4-2}
+
+\newif\ifjpaanon
+\jpaanonfalse % Set \jpaanontrue for IOP double-anonymous peer review submission
+
+\newlength{\figwidth}
+\setlength{\figwidth}{3.4in}
 
 \usepackage{amsmath,amssymb,amsthm,bm}
 \usepackage{mathtools}
@@ -39,22 +45,26 @@
 
 \title{Uncertainty relations from majorization and entropy in the binary case}
 
+\ifjpaanon
+\author{Anonymous Authors}
+\else
 \author{Rui Zhu}
 \email{rui.zhu@gtiit.edu.cn}
-\affiliation{Department of Physics, Guangdong Technion-Israel Institute of Technology, Shantou 515063, China}
-\affiliation{Technion--Israel Institute of Technology, Haifa 32000, Israel}
-\affiliation{Guangdong Provincial Key Laboratory of Materials and Technologies for Energy Conversion, Guangdong Technion-Israel Institute of Technology, Shantou 515063, China}
+\affiliation{Department of Physics, Guangdong Technion--Israel Institute of Technology, Shantou, Guangdong 515063, China}
+\affiliation{Technion--Israel Institute of Technology, Haifa 3200003, Israel}
+\affiliation{Guangdong Provincial Key Laboratory of Materials and Technologies for Energy Conversion, Guangdong Technion--Israel Institute of Technology, Shantou, Guangdong 515063, China}
 
 \author{Gilad Gour}
 \email{giladgour@technion.ac.il}
 \affiliation{Faculty of Mathematics, Helen Diller Quantum Center, Technion--Israel Institute of Technology, Haifa 3200003, Israel}
-\affiliation{Mathematics with Computer Science Program, Guangdong Technion–Israel Institute of Technology, Shantou, Guangdong 515063, China}
+\affiliation{Mathematics with Computer Science Program, Guangdong Technion--Israel Institute of Technology, Shantou, Guangdong 515063, China}
 
 \author{Marcelo F. Ciappina}
 \email{marcelo.ciappina@gtiit.edu.cn}
-\affiliation{Department of Physics, Guangdong Technion-Israel Institute of Technology, Shantou 515063, China}
-\affiliation{Technion--Israel Institute of Technology, Haifa 32000, Israel}
-\affiliation{Guangdong Provincial Key Laboratory of Materials and Technologies for Energy Conversion, Guangdong Technion-Israel Institute of Technology, Shantou 515063, China}
+\affiliation{Department of Physics, Guangdong Technion--Israel Institute of Technology, Shantou, Guangdong 515063, China}
+\affiliation{Technion--Israel Institute of Technology, Haifa 3200003, Israel}
+\affiliation{Guangdong Provincial Key Laboratory of Materials and Technologies for Energy Conversion, Guangdong Technion--Israel Institute of Technology, Shantou, Guangdong 515063, China}
+\fi
 
 \date{\today}
 
@@ -78,6 +88,8 @@ analysis. We
 also extend both bounds to binary projective measurements in arbitrary finite
 dimension and the direct-sum bound to binary POVMs.
 \end{abstract}
+
+\keywords{uncertainty relations, majorization, R\'enyi and Tsallis entropies, positive operator-valued measures, quantum steering, detector imperfections}
 
 \maketitle
 
@@ -182,10 +194,11 @@ gain, and what does it cost?
 
 In this paper we answer this question for pairs of binary (two-outcome)
 measurements, and the answer is simple to state.
-Unless the measurements commute, no state attains the optimal majorization
-bound, so every bound it implies for a strictly Schur-concave measure of
-uncertainty, such as the Shannon entropy, is strict; for the tensor-product
-R\'enyi bounds, only orders zero and infinity are tight.
+Unless two qubit measurements commute---or, for binary projective measurements
+in higher dimensions, share an eigenvector ($c=1$)---no state attains the
+optimal majorization bound, so every bound it implies for a continuous strictly
+Schur-concave measure of uncertainty, such as the Shannon entropy, is strict;
+for the tensor-product R\'enyi bounds, only orders zero and infinity are tight.
 The price is substantial: numerical minimization for two qubit bases gives a
 direct-sum Shannon bound at least about $78\%$ of the exact minimum. Even so, it outperforms the
 Maassen--Uffink relation unless the measurement axes on the Bloch sphere are
@@ -457,7 +470,7 @@ are effectively one-dimensional.
 
 \begin{figure}[t]
   \centering
-  \includegraphics[width=\columnwidth]{achievable_set.pdf}
+  \includegraphics[width=\figwidth]{achievable_set.pdf}
   \caption{The ellipse $\mathcal{E}_\theta$ of achievable expectation values
   $(x,y)=(\langle\mhat\cdot\vsigma\rangle,\langle\nhat\cdot\vsigma\rangle)$ for three
   Bloch angles. Markers (for $\theta=60^\circ$) show the two families of states
@@ -472,6 +485,13 @@ are effectively one-dimensional.
 \section{Projective measurements}
 \label{sec:projective}
 % ===========================================================================
+
+Although the optimal majorization vectors $\omplus$ and $\omtimes$ are
+known~\cite{RPZ2014,LiQiao2019,FGG2013,PRZ2013}, deriving them from
+Lemma~\ref{lem:ellipse} pinpoints the disjoint families of states that saturate
+their individual partial sums, from which non-attainment
+(Proposition~\ref{prop:attain}) and universal strictness
+(Theorem~\ref{thm:tight}) follow directly.
 
 \subsection{Direct-sum bound}
 
@@ -590,7 +610,7 @@ value lies in the consequences derived below.
 
 \begin{figure}[t]
   \centering
-  \includegraphics[width=\columnwidth]{lorenz.pdf}
+  \includegraphics[width=\figwidth]{lorenz.pdf}
   \caption{Lorenz curves of $p\oplus q$ for $\theta=60^\circ$. Grey: 150 random
   states. The optimal bound $\omplus$ (blue) is the smallest concave curve above
   all of them; it touches the eigenstate curve at $k=1,3$ and the bisector-state
@@ -688,7 +708,8 @@ $\omega=\omplus(M,N)$ for general qubit POVMs,
 \end{equation}
 Indeed, $A=\sum_ip_i^\alpha$ and $B=\sum_jq_j^\alpha$ obey $A+B\le\sum_k\omega_k^\alpha$
 and $AB\le(A+B)^2/4$, which gives the bound after taking logarithms. This form
-also follows from Corollary 1 of Ref.~\cite{Baek2019}. It applies to biased POVMs
+was obtained for projective measurements by Rudnicki \emph{et al.}~\cite[Eq.~(28)]{RPZ2014}
+and extended to general POVMs in Corollary~1 of Ref.~\cite{Baek2019}. It applies to biased POVMs
 as well, but is generally weaker than the tensor-product bound at large orders.
 
 Numerically, for qubits $H_\alpha(\sqc,1-\sqc)$ is observed to remain a valid
@@ -700,7 +721,15 @@ $a=\frac{1+s}{2}$ the exact minimum is
 $-2\log_2[a^2+(1-a)^2]=-2\log_2\frac{1+s^2}{2}$, whereas
 $H_2(s,1-s)=-\log_2[s^2+(1-s)^2]$; the bound holds iff
 $\bigl(\frac{1+s^2}{2}\bigr)^2\le s^2+(1-s)^2$, i.e., iff
-$\frac14(s-1)^3(s+3)\le0$, which is true for $s\le1$. The direct-sum form thus
+$\frac14(s-1)^3(s+3)\le0$, which is true for $s\le1$. Moreover, as
+$\varepsilon=1-s\to0^+$, expanding
+$\ln[(1-u)^\alpha+u^\alpha]=-\alpha u-\frac{\alpha}{2}u^2+u^\alpha+O(u^3)$
+shows that for every $\alpha>2$ the bisector value
+$2H_\alpha\bigl(1-\frac\varepsilon2,\frac\varepsilon2\bigr)$ falls below
+$H_\alpha(1-\varepsilon,\varepsilon)$ by
+$\frac{\alpha\varepsilon^2}{4(\alpha-1)\ln2}+o(\varepsilon^2)>0$, proving
+analytically that $\alpha=2$ is the sharp upper cutoff across all angles (while
+leaving validity throughout $1<\alpha<2$ as a numerical conjecture). The direct-sum form thus
 extends well beyond the range $\alpha\le1$ in which it is proven in general.
 
 \subsection{When are the bounds tight?}
@@ -835,7 +864,7 @@ occurring at
 $\theta\approx70^\circ$, just beyond $\bar\theta$, where the minimizer leaves the
 bisector; the absolute gap is largest, $0.196$~bit, at $\theta\approx74^\circ$,
 and the tensor-product bound $h(w)$ reaches at least $76.1\%$ of the exact
-minimum (at $\theta\approx70.6^\circ$) and falls short by up to $0.217$~bit. At
+minimum (at $\theta\approx70.7^\circ$) and falls short by up to $0.217$~bit. At
 $\theta=90^\circ$, where MU is tight, $h(\sqc)$ still misses the exact value
 $1$~bit by $0.128$~bit. Wherever a single strictly Schur-concave measure is
 what matters, such as the Shannon entropy in the analysis of key distribution,
@@ -844,7 +873,7 @@ be used.
 
 \begin{figure}[t]
   \centering
-  \includegraphics[width=\columnwidth]{entropic_bounds.pdf}
+  \includegraphics[width=\figwidth]{entropic_bounds.pdf}
   \caption{Lower bounds on $H(M)+H(N)$ as a function of the Bloch angle
   $\theta$ ($c=\cos^2\frac\theta2$). Black: exact minimum, equal to
   $2h\bigl(\frac{1+\sqc}{2}\bigr)$ for $\theta\le\bar\theta\approx67.07^\circ$.
@@ -875,7 +904,7 @@ of the family, as Theorem~\ref{thm:tight} requires.
 
 \begin{figure}[t]
   \centering
-  \includegraphics[width=\columnwidth]{renyi_family.pdf}
+  \includegraphics[width=\figwidth]{renyi_family.pdf}
   \caption{Bounds on $H_\alpha(M)+H_\alpha(N)$ across the R\'enyi family for
   (a)~$\theta=60^\circ$ and (b)~$\theta=85^\circ$. Black: exact minimum.
   Blue: direct-sum bound $H_\alpha(\sqc,1-\sqc)$ of Corollary~\ref{cor:direct},
@@ -946,10 +975,10 @@ so $S_1=\frac12(1+\kappa)$; likewise the smallest is $\frac12(1-\kappa)$, so
 $S_3=2-\frac12(1-\kappa)$. For $S_2$, a pair within one distribution sums to $1$,
 while a cross pair gives, by the Cauchy--Schwarz inequality as in
 Eq.~\eqref{eq:support},
-\begin{multline}
-  \max_\rho\bigl[1+\tfrac12\bigl(s(\mu+\eta\,\hat a\cdot\vecr)+t(\nu+\zeta\,\hat b\cdot\vecr)\bigr)\bigr]\\
+\begin{equation}
+  \max_\rho\bigl[1+\tfrac12\bigl(s(\mu+\eta\,\hat a\cdot\vecr)+t(\nu+\zeta\,\hat b\cdot\vecr)\bigr)\bigr]
   =1+\tfrac12\bigl[s\mu+t\nu+|s\eta\hat a+t\zeta\hat b|\bigr].
-\end{multline}
+\end{equation}
 Choosing $s=\operatorname{sgn}\mu$ and $t=\operatorname{sgn}\nu$ (either sign if
 zero) shows $\Lambda\ge0$,
 so $S_2=1+\frac12\Lambda$. The increments of $(S_k)$ are the entries of
@@ -1051,7 +1080,7 @@ second outcome, gives $\mu=\eta_d-1$ and $\eta=\eta_d$, so that $|\mu|+\eta=1$.
 
 \begin{figure}[t]
   \centering
-  \includegraphics[width=\columnwidth]{povm.pdf}
+  \includegraphics[width=\figwidth]{povm.pdf}
   \caption{Exact minimum of $H(M)+H(N)$ (solid) and the bound from
   Theorem~\ref{thm:povm} (dashed) for Bloch angles $90^\circ$ and $45^\circ$.
   (a)~Unbiased measurements of equal sharpness ($\mu=\nu=0$, $\eta=\zeta$).
@@ -1151,19 +1180,27 @@ measure: the Shannon minimum is more forgiving than the Landau--Pollak sum, but
 not immune (Fig.~\ref{fig:detectors}). For orthogonal axes and equal-probability
 no-click assignment, an efficiency $\eta_H=0.99$ violates the ideal relation for
 $\eta_V<0.942$ and the ideal Shannon bound of one bit for $\eta_V<0.578$; for
-$\eta_H=0.95$ the thresholds are $0.708$ and $0.211$. These thresholds refer to
+$\eta_H=0.95$ the thresholds are $0.709$ and $0.211$. These thresholds refer to
 the lower-$\eta_V$ branch. For $\eta_H=0.9$, no Shannon violation is found for
 $\eta_V\le\eta_H$, but the full square is not violation-free: at
 $(\eta_H,\eta_V)=(0.9,1)$, the state $\vecr=-\hat a$ gives
 $H(M)+H(N)=h(0.475)=0.998196<1$. The ideal relation also fails for
 $\eta_V<0.417$. Click/no-click detectors lower the Shannon minimum below its
-ideal value at all efficiencies and angles we examined; for orthogonal axes this
-holds for every $\eta_d<1$, since the eigenstate of the dark outcome of $M$ gives
-$H(M)+H(N)=h(\eta_d/2)<1$. In all cases $H(\omplus(M,N))$ remains a valid bound.
+ideal value at all efficiencies and acute Bloch angles ($\hat a\cdot\hat b\ge0$)
+we examined; for orthogonal axes this holds for every $\eta_d<1$, since the
+eigenstate of the dark outcome of $M$ gives $H(M)+H(N)=h(\eta_d/2)<1$. Because
+relabeling outcomes of $N$ reverses the sign of $\nu$ relative to $\mu$, shared
+biased detectors ($\mu=\nu\neq0$) are physically distinct when $\hat a\cdot\hat b<0$:
+for a single click/no-click detector behind a rotatable polarizer at relative
+angle $\vartheta\in(45^\circ,90^\circ)$ ($\hat a\cdot\hat b<0$),
+$\Lambda=\max\{2(1-\eta_d)+2\eta_d\sqrt{1-c},\,2\eta_d\sqc\}$, so the ideal
+majorization relation survives for $\eta_d\ge(1-\sqc)/(1-\sqrt{1-c})$ (e.g.,
+$\eta_d\ge2-\sqrt3\approx0.268$ at $\vartheta=60^\circ$). In all cases
+$H(\omplus(M,N))$ remains a valid bound.
 
 \begin{figure}[t]
   \centering
-  \includegraphics[width=\columnwidth]{detector_bias.pdf}
+  \includegraphics[width=\figwidth]{detector_bias.pdf}
   \caption{(a)~Polarizing beam splitter with detectors of efficiencies
   $(\eta_H,\eta_V)$ and equal-probability assignment of no-click events, for measurements
   along orthogonal axes read out by the same detectors. Blue: the ideal relation
@@ -1172,7 +1209,8 @@ $H(M)+H(N)=h(\eta_d/2)<1$. In all cases $H(\omplus(M,N))$ remains a valid bound.
   ($\eta_H=\eta_V$, dotted) never violate ideal bounds. (b)~Click/no-click
   detection with efficiency $\eta_d$: exact minimum of $H(M)+H(N)$ (solid) and
   the bound $H(\omplus(M,N))$ of Theorem~\ref{thm:povm} (dotted) for Bloch angles
-  $90^\circ$ and $60^\circ$; dashed lines mark the minimum for ideal detectors.}
+  $90^\circ$ and $60^\circ$; dashed lines mark the minimum for ideal detectors
+  (labeled on the right axis).}
   \label{fig:detectors}
 \end{figure}
 
@@ -1187,11 +1225,11 @@ here we use the optimal majorization bound of the POVM actually performed.
 \label{cor:steering}
 If Alice's measurements $A_1,A_2$ and Bob's two-outcome measurements $M,N$
 admit a local-hidden-state model, then
-\begin{multline}
-  H(M|A_1)+H(N|A_2)\;\ge\;\min_\rho\bigl[H(M)+H(N)\bigr]\\
-  \ge\;H\bigl(\omplus(M,N)\bigr).
+\begin{equation}
+  H(M|A_1)+H(N|A_2)\;\ge\;\min_\rho\bigl[H(M)+H(N)\bigr]
+  \;\ge\;H\bigl(\omplus(M,N)\bigr).
   \label{eq:steering}
-\end{multline}
+\end{equation}
 The minimum for the ideal measurements $M^\circ,N^\circ$ may replace the
 right-hand side if $M,N$ are unbiased, but not in general: for click/no-click
 detection along orthogonal axes, a product state with Bob in the dark eigenstate
@@ -1304,13 +1342,22 @@ and either $p_1q_2$ or $p_2q_1$, whose sum is at most $\max\{p_1,q_1\}\le(1+\eta
 an eigenstate of either axis attains this. Since $S_4=1$, $S_3=1-\min_{i,j}p_iq_j$.
 To evaluate the minimum, first suppose $s<1$; the commuting case $s=1$ follows
 by continuity. Use $u=(x+y)/2$ and $v=(x-y)/2$, so the ellipse becomes
-$u^2/s^2+v^2/(1-s^2)=1$. The minimizing sign choice reduces the product to
-$1-2\eta u+\eta^2(u^2-v^2)$, with other sign choices giving no smaller value.
-For $\eta\le s$ the minimum occurs at $u=s$; for $\eta\ge s$ it occurs at
-$u=s^2/\eta$. These give the two branches of $m_\eta(s)$, which agree at $\eta=s$.
-Direct comparison on the two branches, using $s\ge1/\sqrt2$, shows that the
-increments are ordered, and Lemma~\ref{lem:sup} gives optimality.
+$u^2/s^2+v^2/(1-s^2)\le1$. The minimizing sign choice reduces the product to
+$p_iq_j=\frac14\bigl[1-2\eta u+\eta^2(u^2-v^2)\bigr]$, with other sign choices
+giving no smaller value. Since the coefficient of $v^2$ is $-\eta^2\le0$, the
+minimum over the filled ellipse occurs on its boundary $u^2/s^2+v^2/(1-s^2)=1$,
+leaving a quadratic in $u$. For $\eta\le s$ the minimum occurs at $u=s$; for
+$\eta\ge s$ it occurs at $u=s^2/\eta$. These give the two branches of
+$m_\eta(s)$, which agree at $\eta=s$. Direct comparison on the two branches,
+using $s\ge1/\sqrt2$, shows that the increments are ordered, and
+Lemma~\ref{lem:sup} gives optimality.
 \end{proof}
+
+For $c<1$, the bound of Proposition~\ref{prop:noisy-tensor} is attained if and
+only if $\eta=0$, where every state yields $(\frac14,\frac14,\frac14,\frac14)$:
+for $\eta>0$, saturating $L_2(p\otimes q)=\max\{p_1,q_1\}=(1+\eta)/2$ forces
+$\vecr=\pm\hat m$ or $\pm\hat n$, at which
+$S_1-L_1=\frac14\eta(1-s)[2s+\eta(1+s)]>0$.
 
 % ===========================================================================
 \section{Binary projective measurements in dimension \texorpdfstring{$d$}{d}}
@@ -1548,6 +1595,7 @@ optimal relations for any pair of orders~\cite{XiaoFangGour2019}. Whether
 state-independent relations of the form~\eqref{eq:maj-UR} can reproduce
 mixed-order relations such as $H_\infty(p)+H_{1/2}(q)\ge-\log_2c$ remains
 open.
+\ifjpaanon\else
 \begin{acknowledgments}
 R.~Z.\ and M.~F.~C.\ acknowledge support by the Quantum Science and
 Technology-National Science and Technology Major Project (Grant
@@ -1556,8 +1604,9 @@ No.~2025ZD0301000), the National Key Research and Development Program of China
 Project (Future functional materials under extreme conditions --
 2021B0301030005) and the National Natural Science Foundation of China (Grant
 No.~12574092).
-% TODO: add G.~G.'s funding acknowledgement (ask Gilad)
+% Note: add G.~G.'s funding acknowledgement if applicable
 \end{acknowledgments}
+\fi
 
 \appendix
 
@@ -1599,19 +1648,25 @@ The commuting attainment criterion of
 Proposition~\ref{prop:povm-attain} was checked for 2000 random POVM pairs against
 direct evaluations of the endpoint statistics. Proposition~\ref{prop:detectors}
 was checked for 400 random biased POVM pairs (the criterion $\Lambda\le2\sqc$
-against the largest Landau--Pollak sum over $8\times10^3$ states), for 100 random
-unbiased pairs (state-by-state majorization) and for the detector models of
+against the largest Landau--Pollak sum over $2\times10^4$ states, excluding pairs
+within $3\times10^{-3}$ of the boundary), for 100 random
+unbiased pairs (state-by-state majorization), for shared biased and
+click/no-click detectors in both acute ($\hat a\cdot\hat b\ge0$) and obtuse
+($\hat a\cdot\hat b<0$) regimes, and for the detector models of
 Fig.~\ref{fig:detectors}. The Werner-state conditional entropy formula, the
 thresholds $\eta_*$ and $\eta_{\rm S}$, and the calibrated linear witness were
 checked against Born-rule matrices, the analytic majorization bound, and exact
 Shannon minimization. We also checked the validity of the direct-sum R\'enyi
-form up to $\alpha=2$, the sharp eigenstate threshold $\alpha=\frac12$ and its
-small-rotation regression, the induced direct-sum R\'enyi bound, the
-tensor-product ratio, and the fixed-spectrum bound of Sec.~\ref{sec:povm}.
-Proposition~\ref{prop:noisy-tensor} was checked against great-circle lattice
-suprema for 40 grid cases and 30 random cases, including continuity at
-$\eta=s$; Proposition~\ref{prop:spectral-attainment} was checked for trivial
-and mutually unbiased qubit POVMs.
+form up to $\alpha=2$, its small-angle $\alpha>2$ asymptotic violation, the sharp
+eigenstate threshold $\alpha=\frac12$ and its small-rotation regression, the
+induced direct-sum R\'enyi bound, the tensor-product ratio, the fixed-spectrum
+bound of Sec.~\ref{sec:povm}, and the $H_0$ tightness of Theorem~\ref{thm:tight}
+across 30 randomly oriented 3D measurement frames. Proposition~\ref{prop:noisy-tensor}
+was checked against great-circle lattice suprema for 40 grid cases and 30 random
+cases, including continuity at $\eta=s$ and the $\eta=0$ attainability condition;
+Proposition~\ref{prop:spectral-attainment} was checked for trivial and mutually
+unbiased qubit POVMs as well as 60 random binary POVM pairs and 30 constructed
+rank-2 intersecting and non-intersecting pairs in $d=2,\dots,6$.
 
 The numerical entropy minima are obtained by a dense grid over the great circle in
 $\mathrm{span}\{\mhat,\nhat\}$ refined by Nelder--Mead. For R\'enyi and Tsallis
@@ -1627,7 +1682,7 @@ precision in $1-\cos\varphi$.
 
 \section*{Data Availability Statement}
 The data that support the findings of this study are available from the
-corresponding author upon reasonable request.
+authors upon reasonable request.
 
 \bibliography{references}
 

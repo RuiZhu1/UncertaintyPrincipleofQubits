@@ -117,7 +117,7 @@ def fig_achievable_set():
 
 
 # ---------------------------------------------------------------------------
-# Fig. 2 - Shannon bounds vs Bloch angle
+# Fig. 3 - Shannon bounds vs Bloch angle
 # ---------------------------------------------------------------------------
 def fig_entropic_bounds():
     thetas = np.linspace(1e-3, np.pi / 2, 181)
@@ -156,7 +156,7 @@ def fig_entropic_bounds():
 
 
 # ---------------------------------------------------------------------------
-# Fig. 3 - Lorenz curves at theta = 60 deg
+# Fig. 2 - Lorenz curves at theta = 60 deg
 # ---------------------------------------------------------------------------
 def fig_lorenz():
     theta = np.pi / 3
@@ -313,9 +313,14 @@ def fig_detector_bias():
     ax_b.set_ylim(0.2, 1.08)
     ideal_60 = mj.shannon_min_in_plane(np.radians(60), 0.0, 1.0)
     ideal_90 = mj.shannon_min_in_plane(np.pi / 2, 0.0, 1.0)
-    ax_b.set_yticks([0.2, 0.4, 0.6, ideal_60, 0.8, ideal_90])
-    ax_b.set_yticklabels(["0.2", "0.4", "0.6", r"$60^\circ$", "0.8", r"$90^\circ$"])
-    for tick_label, col in zip(ax_b.get_yticklabels(), (INK, INK, INK, C2, INK, C1)):
+    ax_b.set_yticks([0.2, 0.4, 0.6, 0.8, 1.0])
+    ax_b.tick_params(right=False)
+    ax_b_r = ax_b.twinx()
+    ax_b_r.set_ylim(ax_b.get_ylim())
+    ax_b_r.set_yticks([ideal_60, ideal_90])
+    ax_b_r.set_yticklabels([r"$60^\circ$", r"$90^\circ$"])
+    ax_b_r.tick_params(axis="y", direction="in", labelsize=7.5, length=3.5, width=0.8)
+    for tick_label, col in zip(ax_b_r.get_yticklabels(), (C2, C1)):
         tick_label.set_color(col)
     ax_b.legend(loc="upper center", bbox_to_anchor=(0.5, -0.18), fontsize=6.6,
                 ncol=2, handlelength=2.0, columnspacing=1.2)

@@ -173,19 +173,38 @@ def shannon(v: np.ndarray, axis: int = -1) -> np.ndarray:
 def renyi(p: np.ndarray, alpha: float, axis: int = -1) -> np.ndarray:
     """Renyi entropy (bits) of normalized distribution(s) p; zero entries never contribute."""
     p = np.clip(np.asarray(p, dtype=float), 0, None)
-    if np.isclose(alpha, 1.0):
-        return shannon(p, axis=axis)
     if np.isinf(alpha):
         return -np.log2(p.max(axis=axis))
-    terms = np.where(p > 0, p ** alpha, 0.0)  # so that alpha = 0 counts the support
+    if abs(alpha) <= 1e-15:
+        return np.log2(np.sum(p > 1e-12, axis=axis))
+    if abs(alpha - 1.0) <= 1e-12:
+        return shannon(p, axis=axis)
+    if abs(alpha - 1.0) <= 1e-4:
+        t = alpha - 1.0
+        with np.errstate(divide="ignore", invalid="ignore"):
+            log_p = np.where(p > 0, np.log(p), 0.0)
+        kappa1 = np.sum(np.where(p > 0, p * log_p, 0.0), axis=axis)
+        diff = np.where(p > 0, log_p - np.expand_dims(kappa1, axis=axis), 0.0)
+        kappa2 = np.sum(p * diff**2, axis=axis)
+        kappa3 = np.sum(p * diff**3, axis=axis)
+        return (-kappa1 - 0.5 * kappa2 * t - (1.0 / 6.0) * kappa3 * t**2) / np.log(2)
+    terms = np.where(p > 0, p ** alpha, 0.0)
     return np.log2(terms.sum(axis=axis)) / (1 - alpha)
 
 
 def tsallis(p: np.ndarray, q: float, axis: int = -1) -> np.ndarray:
     """Tsallis entropy T_q(p) = (1 - sum_i p_i^q) / (q - 1); q -> 1 gives Shannon in nats."""
     p = np.clip(np.asarray(p, dtype=float), 0, None)
-    if np.isclose(q, 1.0):
+    if abs(q - 1.0) <= 1e-12:
         return shannon(p, axis=axis) * np.log(2)
+    if abs(q - 1.0) <= 1e-4:
+        t = q - 1.0
+        with np.errstate(divide="ignore", invalid="ignore"):
+            log_p = np.where(p > 0, np.log(p), 0.0)
+        m1 = np.sum(np.where(p > 0, p * log_p, 0.0), axis=axis)
+        m2 = np.sum(np.where(p > 0, p * log_p**2, 0.0), axis=axis)
+        m3 = np.sum(np.where(p > 0, p * log_p**3, 0.0), axis=axis)
+        return -m1 - 0.5 * m2 * t - (1.0 / 6.0) * m3 * t**2
     terms = np.where(p > 0, p ** q, 0.0)
     return (1 - terms.sum(axis=axis)) / (q - 1)
 
@@ -266,7 +285,7 @@ def renyi_direct_sum_bound(c: float, alpha: float) -> float:
 
 
 def renyi_direct_sum_induced_bound(omega: np.ndarray, alpha: float) -> float:
-    """Direct-sum induced Renyi bound for alpha > 1 (Baek et al., 2019, Cor. 1)."""
+    """Direct-sum induced Renyi bound for alpha > 1 (Rudnicki et al., 2014, Eq. (28); Baek et al., 2019, Cor. 1)."""
     if alpha <= 1:
         raise ValueError("the AM-GM induced form is stated for alpha > 1")
     return float(2 / (1 - alpha) * np.log2(np.sum(np.asarray(omega) ** alpha) / 2))
@@ -446,7 +465,7 @@ def max_overlap_projectors(P: np.ndarray, Q: np.ndarray) -> float:
 
 
 # ---------------------------------------------------------------------------
-# Imperfect detectors (Proposition 4 and Fig. 6 of the Communications Physics version)
+# Imperfect detectors (Proposition 4 and Fig. 6)
 # ---------------------------------------------------------------------------
 
 

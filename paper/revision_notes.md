@@ -195,3 +195,26 @@ No data-availability text or repository disclosure is changed. No dark-count, ef
 - No dark-count, drift, or setting-dependent-loss model is added. The Data Availability Statement remains unchanged and contains no repository link.
 
 Final verification for this revision: all 48 checks pass. `main.pdf` was rebuilt and visually checked (17 pages), with no unresolved references or overfull boxes; the existing REVTeX float-placement warnings remain.
+
+# Journal of Physics A revision (December 2026)
+
+Following the transfer/journal reassessment after *Communications Physics*, the manuscript, bibliography, figures, and verification code were updated for submission to *Journal of Physics A: Mathematical and Theoretical*:
+
+## Formatting and metadata
+
+- Reformatted `paper/main.tex` to single-column A4 (`revtex4-2` `onecolumn,10pt,a4paper,notitlepage,tightenlines,showkeys`), with a `\ifjpaanon` toggle (`\jpaanonfalse` by default; switch to `\jpaanontrue` for IOP double-anonymous review), centered figures at `3.4in`, single-line equations instead of `multline`, standardized Technion/GTIIT affiliations, keywords, and `"from the authors upon reasonable request"` in the Data Availability Statement.
+- Kept numeric y-axis ticks `[0.2, 0.4, 0.6, 0.8, 1.0]` on Fig. 6(b) and moved the $60^\circ$ and $90^\circ$ ideal-detector reference ticks to a colored right-hand twin axis (`code/make_figures.py`), fixing the swapped Fig. 2/3 comments.
+
+## Bibliography and attributions
+
+- Fixed `Conlon2026` (`100 ± Δt` brace protection and consistent `eprint`/`archivePrefix` arXiv formatting) and `LuisBosykPortesi2016` title capitalization (`{E}ffects`), removed unused `Peres1993`, and added Crossref-verified `doi` fields to all 77 published entries in `paper/references.bib` (including the APS short DOI `10.1103/86gq-fyry` for `YangQiaoOptimization2026`).
+- Added attribution to Rudnicki, Puchała, and Życzkowski (2014, Eq. (28)) alongside Baek, Nha, and Son (2019, Cor. 1) for the induced direct-sum Rényi bound at $\alpha > 1$.
+
+## Mathematical, scope, and code fixes
+
+- Aligned the Introduction's non-attainment sentence with Theorem 5 (`c < 1` for higher-dimensional binary projective measurements, and `continuous` strictly Schur-concave measures), and added an opening signpost to Sec. IV.
+- Proved analytically in Sec. V A that $\alpha = 2$ is the sharp universal cutoff for $H_\alpha(\sqrt c, 1-\sqrt c)$ as $\varepsilon = 1 - \sqrt c \to 0^+$ (violation by $\frac{\alpha\varepsilon^2}{4(\alpha-1)\ln 2} + o(\varepsilon^2)$ for every $\alpha > 2$), while noting $1 < \alpha < 2$ as a numerical conjecture.
+- Clarified in Sec. VI that for shared biased detectors ($\mu = \nu \neq 0$), outcome relabeling flips $\nu \mapsto -\nu$, so $\hat a \cdot \hat b < 0$ is physically distinct: click/no-click detectors satisfy the ideal direct-sum relation above $\eta_d \ge (1-\sqrt c)/(1-\sqrt{1-c})$.
+- Fixed the missing $\frac14$ factor and filled-ellipse reduction in Proposition 5's proof, and added its attainability condition (for $c < 1$, attained iff $\eta = 0$).
+- Corrected two rounded numbers (`70.6°` $\to$ `70.7°` in Sec. V C; `0.708` $\to$ `0.709` in Sec. VI).
+- Fixed `renyi(p, alpha=0)` float64 support-threshold bug and smoothed `renyi`/`tsallis` continuity at $\alpha, q \to 1$ (`code/majorization.py`); strengthened `code/verify_bounds.py` (fixed Prop. 4(ii) grid comparison over $2\times10^4$ states, added Prop. 4(iii) obtuse-angle checks, Prop. 6 random and rank-2 degenerate $d=2\dots6$ checks, $H_0$ rotational-invariance checks, Prop. 5 attainability, and small-angle $\alpha>2$ checks). All 48 checks pass.
