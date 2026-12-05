@@ -353,7 +353,7 @@ measurements.
 ## Open items before submission
 
 - Get Gilad's funding acknowledgement if applicable (comment note remains in `paper/main.tex`).
-- Review the *Journal of Physics A* double-anonymous option (`\documentclass[anonymous]{iopjournal}` vs `\documentclass{iopjournal}` in `paper/main.tex`) with co-authors and flatten `paper/figures/*.pdf` into the root upload folder before uploading to ScholarOne.
+- Review the *Journal of Physics A* double-anonymous option (`\documentclass[anonymous]{iopjournal}` vs `\documentclass{iopjournal}` in `paper/main.tex`) and the generative-AI disclosure in `\ack{...}` with all co-authors, paste the same AI disclosure into the ScholarOne submission form (especially if `[anonymous]` is enabled, which hides `\ack{...}` in the PDF), and flatten `paper/figures/*.pdf` into the root upload folder before uploading to ScholarOne.
 - Xiao, Fang & Gour, arXiv:1908.07694, was checked: the arXiv record currently
   lists no formal publication. Confirm with Gilad before submission in case a
   version is forthcoming.
