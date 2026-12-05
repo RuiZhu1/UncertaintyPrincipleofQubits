@@ -45,7 +45,7 @@ form).
   Corollary 3, and every numerical statement in the text is checked.
   After a referee-style review of the whole manuscript (October 25, branch
   `referee-revisions`), the title reads "Uncertainty *relations* …", the
-  abstract (180 words in the current revision) says "bound" rather than "limit" and states strictness
+  abstract (183 words in the current revision) says "bound" rather than "limit" and states strictness
   for strictly Schur-concave measures, the introduction credits Li–Qiao
   (arXiv:1802.04933) for the informal non-attainment observation and Rudnicki
   et al. (2014, Sec. III) for the $\alpha>1$ failure of the direct sum,
@@ -60,8 +60,11 @@ form).
   and updated in December 2026 for *Journal of Physics A: Mathematical and Theoretical*.
 
 **Revision of December 2026** (*Journal of Physics A* preparation): `paper/main.tex`
-is reformatted to single-column A4 (`revtex4-2` `onecolumn,10pt,a4paper,notitlepage,tightenlines,showkeys`)
-with an optional `\ifjpaanon` double-anonymous toggle, adds keywords, Crossref-verified
+uses IOP Publishing's official `iopjournal.cls` template (`\articletype{Paper}`,
+`[anonymous]` option for double-anonymous review, `\funding`, `\data`, `unsrturl`
+Vancouver bibliography with clickable DOIs/arXiv links, and
+`\graphicspath{{figures/}{./}}` for flat-directory ScholarOne uploads), expands
+the abstract's first mention of `POVMs`, adds keywords, Crossref-verified
 DOIs for all 77 published bibliography entries, fixes `Conlon2026` (`$\Delta t$` and `eprint`
 formatting), credits Rudnicki *et al.* (2014, Eq. (28)) alongside Baek *et al.* (2019, Cor. 1)
 for Eq. (18), aligns the Introduction's non-attainment scope with Theorem 5, proves
@@ -167,7 +170,9 @@ the explicit ordered binary form, not the general flattened-vector construction.
 │   ├── requirements.txt
 │   └── LICENSE             MIT license for the code
 └── paper/
-    ├── main.tex            manuscript (revtex4-2, single-column A4 for Journal of Physics A)
+    ├── main.tex            manuscript (`iopjournal.cls` template for Journal of Physics A)
+    ├── iopjournal.cls      official IOP Publishing journal article class file
+    ├── orcid.pdf           ORCID badge asset bundled with `iopjournal.cls`
     ├── references.bib
     ├── revision_notes.md   revision history
     ├── quantum_optics_future.md  material reserved for future work
@@ -305,8 +310,13 @@ and inward ticks on all four sides.
 
 ### Compile the paper
 
-The manuscript needs `revtex4-2`, which is included in TeX Live and MiKTeX.
-TeX Live is installed on the group workstation.
+The manuscript uses IOP Publishing's official `iopjournal.cls` template (bundled
+in `paper/`, alongside standard TeX Live packages such as `amsmath`, `amsthm`,
+`natbib`, and `unsrturl.bst`). TeX Live is installed on the group workstation.
+Because `\graphicspath{{figures/}{./}}` is set, the file compiles directly inside
+`paper/`; when uploading LaTeX sources to IOP ScholarOne, flatten all files
+(`main.tex`, `iopjournal.cls`, `orcid.pdf`, `references.bib`, and
+`figures/*.pdf`) into a single directory as requested in IOP's guidelines.
 
 ```bash
 cd paper
@@ -343,7 +353,7 @@ measurements.
 ## Open items before submission
 
 - Get Gilad's funding acknowledgement if applicable (comment note remains in `paper/main.tex`).
-- Review the *Journal of Physics A* double-anonymous option (`\jpaanontrue` vs `\jpaanonfalse` in `paper/main.tex`) with co-authors before uploading to ScholarOne.
+- Review the *Journal of Physics A* double-anonymous option (`\documentclass[anonymous]{iopjournal}` vs `\documentclass{iopjournal}` in `paper/main.tex`) with co-authors and flatten `paper/figures/*.pdf` into the root upload folder before uploading to ScholarOne.
 - Xiao, Fang & Gour, arXiv:1908.07694, was checked: the arXiv record currently
   lists no formal publication. Confirm with Gilad before submission in case a
   version is forthcoming.

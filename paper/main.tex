@@ -1,19 +1,16 @@
-\documentclass[aps,pra,onecolumn,10pt,a4paper,notitlepage,tightenlines,superscriptaddress,nofootinbib,showkeys,floatfix]{revtex4-2}
-
-\newif\ifjpaanon
-\jpaanonfalse % Set \jpaanontrue for IOP double-anonymous peer review submission
+\AddToHook{package/hyperref/before}{%
+  \usepackage{amsmath,amssymb,amsthm,bm}%
+  \usepackage{mathtools}%
+  \usepackage{dsfont}%
+  \usepackage[numbers,sort&compress]{natbib}%
+}
+\documentclass{iopjournal}
+% Use \documentclass[anonymous]{iopjournal} for IOP double-anonymous peer review
 
 \newlength{\figwidth}
 \setlength{\figwidth}{3.4in}
 
-\usepackage{amsmath,amssymb,amsthm,bm}
-\usepackage{mathtools}
-\usepackage{dsfont}
-\usepackage{graphicx}
-\usepackage{xcolor}
-\usepackage[colorlinks=true,linkcolor=blue!60!black,citecolor=blue!60!black,urlcolor=blue!60!black]{hyperref}
-
-\graphicspath{{figures/}}
+\graphicspath{{figures/}{./}}
 
 % ---------------------------------------------------------------------------
 % Theorem environments and macros
@@ -43,30 +40,26 @@
 
 \begin{document}
 
+\articletype{Paper}
+
 \title{Uncertainty relations from majorization and entropy in the binary case}
 
-\ifjpaanon
-\author{Anonymous Authors}
-\else
-\author{Rui Zhu}
-\email{rui.zhu@gtiit.edu.cn}
-\affiliation{Department of Physics, Guangdong Technion--Israel Institute of Technology, Shantou, Guangdong 515063, China}
-\affiliation{Technion--Israel Institute of Technology, Haifa 3200003, Israel}
-\affiliation{Guangdong Provincial Key Laboratory of Materials and Technologies for Energy Conversion, Guangdong Technion--Israel Institute of Technology, Shantou, Guangdong 515063, China}
+\author{Rui Zhu$^{1,2,3}$, Gilad Gour$^{4,5}$ and Marcelo F. Ciappina$^{1,2,3}$}
+% Optional ORCID icons: insert 16-digit IDs as \orcid{0000-0000-0000-0000} after superscripts
 
-\author{Gilad Gour}
-\email{giladgour@technion.ac.il}
-\affiliation{Faculty of Mathematics, Helen Diller Quantum Center, Technion--Israel Institute of Technology, Haifa 3200003, Israel}
-\affiliation{Mathematics with Computer Science Program, Guangdong Technion--Israel Institute of Technology, Shantou, Guangdong 515063, China}
+\affil{$^1$Department of Physics, Guangdong Technion--Israel Institute of Technology, Shantou, Guangdong 515063, China}
 
-\author{Marcelo F. Ciappina}
-\email{marcelo.ciappina@gtiit.edu.cn}
-\affiliation{Department of Physics, Guangdong Technion--Israel Institute of Technology, Shantou, Guangdong 515063, China}
-\affiliation{Technion--Israel Institute of Technology, Haifa 3200003, Israel}
-\affiliation{Guangdong Provincial Key Laboratory of Materials and Technologies for Energy Conversion, Guangdong Technion--Israel Institute of Technology, Shantou, Guangdong 515063, China}
-\fi
+\affil{$^2$Technion--Israel Institute of Technology, Haifa 3200003, Israel}
 
-\date{\today}
+\affil{$^3$Guangdong Provincial Key Laboratory of Materials and Technologies for Energy Conversion, Guangdong Technion--Israel Institute of Technology, Shantou, Guangdong 515063, China}
+
+\affil{$^4$Faculty of Mathematics, Helen Diller Quantum Center, Technion--Israel Institute of Technology, Haifa 3200003, Israel}
+
+\affil{$^5$Mathematics with Computer Science Program, Guangdong Technion--Israel Institute of Technology, Shantou, Guangdong 515063, China}
+
+\email{rui.zhu@gtiit.edu.cn, giladgour@technion.ac.il and marcelo.ciappina@gtiit.edu.cn}
+
+\keywords{uncertainty relations, majorization, R\'enyi and Tsallis entropies, positive operator-valued measures, quantum steering, detector imperfections}
 
 \begin{abstract}
 Majorization uncertainty relations use a single state-independent probability
@@ -77,7 +70,8 @@ nor tensor-product vector is realized by any state, so every induced bound for a
 continuous strictly Schur-concave measure is strict; the tensor-product R\'enyi
 bounds are tight only at orders zero and infinity. For projective qubits, we also
 quantify the gap between universal and entropy-specific bounds. We derive the
-optimal direct-sum vector for arbitrary noisy and biased two-outcome qubit POVMs
+optimal direct-sum vector for arbitrary noisy and biased two-outcome qubit
+positive operator-valued measures (POVMs)
 and characterize its attainability completely. Unbiased unsharpness preserves
 ideal-detector uncertainty relations, but bias can invalidate them and can
 produce spurious steering violations when ideal bounds are used. We give a
@@ -88,10 +82,6 @@ analysis. We
 also extend both bounds to binary projective measurements in arbitrary finite
 dimension and the direct-sum bound to binary POVMs.
 \end{abstract}
-
-\keywords{uncertainty relations, majorization, R\'enyi and Tsallis entropies, positive operator-valued measures, quantum steering, detector imperfections}
-
-\maketitle
 
 % ===========================================================================
 \section{Introduction}
@@ -1595,18 +1585,6 @@ optimal relations for any pair of orders~\cite{XiaoFangGour2019}. Whether
 state-independent relations of the form~\eqref{eq:maj-UR} can reproduce
 mixed-order relations such as $H_\infty(p)+H_{1/2}(q)\ge-\log_2c$ remains
 open.
-\ifjpaanon\else
-\begin{acknowledgments}
-R.~Z.\ and M.~F.~C.\ acknowledge support by the Quantum Science and
-Technology-National Science and Technology Major Project (Grant
-No.~2025ZD0301000), the National Key Research and Development Program of China
-(Grant No.~2023YFA1407100), the Guangdong Province Science, Technology Major
-Project (Future functional materials under extreme conditions --
-2021B0301030005) and the National Natural Science Foundation of China (Grant
-No.~12574092).
-% Note: add G.~G.'s funding acknowledgement if applicable
-\end{acknowledgments}
-\fi
 
 \appendix
 
@@ -1680,10 +1658,19 @@ parametrize the circle by an angle $\varphi$ and write the outcome probabilities
 as $\cos^2(\varphi/2)$ and $\sin^2(\varphi/2)$, which avoids the loss of
 precision in $1-\cos\varphi$.
 
-\section*{Data Availability Statement}
-The data that support the findings of this study are available from the
-authors upon reasonable request.
+\funding{R.~Z.\ and M.~F.~C.\ acknowledge support by the Quantum Science and
+Technology-National Science and Technology Major Project (Grant
+No.~2025ZD0301000), the National Key Research and Development Program of China
+(Grant No.~2023YFA1407100), the Guangdong Province Science, Technology Major
+Project (Future functional materials under extreme conditions --
+2021B0301030005) and the National Natural Science Foundation of China (Grant
+No.~12574092).}
+% Note: add G.~G.'s funding acknowledgement if applicable
 
+\data{The data that support the findings of this study are available from the
+authors upon reasonable request.}
+
+\bibliographystyle{unsrturl}
 \bibliography{references}
 
 \end{document}
